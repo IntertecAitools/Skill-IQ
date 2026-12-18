@@ -1,0 +1,68 @@
+# SkillIQ backend stack. The Next.js app runs separately (`npm run dev`) and calls
+# the API at NEXT_PUBLIC_API_URL (http://localhost:8000).
+#
+#   cp .env.example .env      # fill in what you have; blanks mean "use the stub"
+#   docker compose up -d --build
+#
+# Postgres runs db/migrations/*.sql on its FIRST start only (empty volume).
+
+services:
+  postgres:
+    build: ./docker/postgres            # postgis/postgis:17-3.5 + postgresql-17-pgvector
+    image: skilliq/postgres:17-3.5-pgvector
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-skilliq}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-skilliq}
+      POSTGRES_DB: ${POSTGRES_DB:-skilliq}
+    ports: ["5432:5432"]
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-skilliq} -d $${POSTGRES_DB:-skilliq}"]
+      interval: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports: ["6379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      retries: 20
+
+  worker:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+      args: { INSTALL_ML: "0" }
+    image: skilliq/worker:dev
+    env_file: [{ path: .env, required: false }]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-skilliq}:${POSTGRES_PASSWORD:-skilliq}@postgres:5432/${POSTGRES_DB:-skilliq}
+      REDIS_URL: redis://redis:6379/0
+    ports: ["8000:8000"]
+    volumes: ["appdata:/data"]
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+  rq-worker:
+    build:
+      context: .
+      dockerfile: worker/Dockerfile
+      args: { INSTALL_ML: "1" }          # faster-whisper + graphifyy
+    image: skilliq/worker:ml
+    command: ["python", "-m", "app.worker", "heavy", "default"]
+    env_file: [{ path: .env, required: false }]
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-skilliq}:${POSTGRES_PASSWORD:-skilliq}@postgres:5432/${POSTGRES_DB:-skilliq}
+      REDIS_URL: redis://redis:6379/0
+    volumes: ["appdata:/data"]           # shared with the API: uploads, content, graph.json
+    depends_on:
+      postgres: { condition: service_healthy }
+      redis: { condition: service_healthy }
+
+volumes:
+  pgdata:
+  appdata:

@@ -1,0 +1,83 @@
+@import "tailwindcss";
+
+/* ───────────────────────── SkillIQ design tokens ─────────────────────────
+   Black on white. Colour only comes from platform brands (see lib/brands.ts).
+   Radii: panel 24 · card 18 · control 12 · pill full. Shadows are soft; no hard rules. */
+@theme {
+  --color-ink: #141414;
+  --color-ink-2: #2b2b2b;
+  --color-sub: #6b6b68;
+  --color-faint: #9a9994;
+  --color-hair: #ebeae6;
+  --color-line: #e2e1dd;
+  --color-shell: #f3f2ef;
+  --color-well: #f7f7f5;
+  --color-hover: #efeeea;
+  --color-go: #16a34a;
+  --color-go-soft: #e8f6ec;
+  --color-warn: #c2710c;
+  --color-warn-soft: #fef3e2;
+  --color-bad: #dc2626;
+  --color-bad-soft: #feecec;
+  --color-info: #0866ff;
+  --color-info-soft: #eaf1ff;
+  --color-violet: #962fbf;
+  --color-violet-soft: #f5eafb;
+  --color-pink: #d62976;
+
+  /* Apple's system font everywhere (SF Pro on Mac/iOS; Segoe UI Variable on Windows), the same stack Notion uses. */
+  --font-sans: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI Variable Text", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-display: ui-sans-serif, -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI Variable Display", "Segoe UI", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --font-serif: var(--font-display);
+
+  --radius-panel: 24px;
+  --radius-card: 18px;
+  --radius-ctl: 12px;
+
+  --shadow-card: 0 0 0 1px rgb(20 20 20 / 0.06), 0 1px 2px rgb(20 20 20 / 0.04);
+  --shadow-raise: 0 0 0 1px rgb(20 20 20 / 0.06), 0 8px 24px -6px rgb(20 20 20 / 0.12);
+  --shadow-float: 0 0 0 1px rgb(20 20 20 / 0.06), 0 0 0 6px rgb(247 247 245 / 1), 0 16px 40px -8px rgb(20 20 20 / 0.16);
+
+  --animate-fade-up: fade-up 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  @keyframes fade-up {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+@layer base {
+  html, body { height: 100%; }
+  body {
+    background: var(--color-shell);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-size: 14.5px;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+    font-feature-settings: "kern", "liga", "calt";
+  }
+  svg { shape-rendering: geometricPrecision; }
+  ::selection { background: #141414; color: #fff; }
+  * { scrollbar-width: thin; scrollbar-color: #d9d8d3 transparent; }
+  button { cursor: pointer; }
+  :focus-visible { outline: 2px solid var(--color-ink); outline-offset: 2px; border-radius: 8px; }
+}
+
+@utility num { font-variant-numeric: tabular-nums; }
+@utility card {
+  background: #fff;
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+}
+@utility well {
+  background: var(--color-well);
+  border-radius: var(--radius-card);
+  box-shadow: inset 0 0 0 1px var(--color-hair);
+}
+
+/* Leaflet: greyscale tiles keep the map black & white */
+.leaflet-container { font-family: var(--font-sans); background: #f3f2ef; }
+.leaflet-tile-pane { filter: grayscale(1) contrast(0.92) brightness(1.05); }
+.leaflet-control-zoom { border: none !important; box-shadow: var(--shadow-raise) !important; border-radius: 12px !important; overflow: hidden; }
+.leaflet-control-zoom a { color: #141414 !important; }

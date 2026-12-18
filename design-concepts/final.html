@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>SkillIQ · Final concept</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Onest:wght@400;500;600;700&family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Geist:wght@400;500;600&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<script>
+  tailwind.config = { theme: { extend: {
+    fontFamily: { sans: ['Onest', 'system-ui', 'sans-serif'], logo: ['"Bricolage Grotesque"', 'sans-serif'], alt: ['Geist', 'sans-serif'], mono: ['"Geist Mono"', 'monospace'] },
+    colors: { ink: '#141414', sub: '#6E6E6E', hair: '#E9E8E5', shell: '#F3F2EF', well: '#F7F7F6', go: '#16A34A', warn: '#D97706' },
+  } } };
+</script>
+<style>
+  body { -webkit-font-smoothing: antialiased; }
+  .num { font-variant-numeric: tabular-nums; }
+  /* sidebar (from Bold): pill items, black active pill */
+  .nav { display:flex; align-items:center; gap:.7rem; padding:.55rem .85rem; border-radius:999px; color:#2B2B2B; font-size:14.5px; font-weight:500; }
+  .nav:hover { background:#EAE9E5; }
+  .nav[aria-current=page] { background:#141414; color:#fff; }
+  .nav[aria-current=page] .ic { color:#fff !important; }
+  .slbl { font-family:'Geist Mono',monospace; text-transform:uppercase; letter-spacing:.08em; font-size:11px; color:#8A8A86; }
+  /* containers (from Studio), colours (from Docs) */
+  .card { background:#fff; border-radius:22px; box-shadow: 0 1px 2px rgba(0,0,0,.04), 0 0 0 1px #E9E8E5; }
+  .card-h:hover { box-shadow: 0 0 0 1.5px #141414; }
+  .well { background:#F7F7F6; border:1px solid #E9E8E5; border-radius:22px; }
+  .seg { display:inline-flex; padding:4px; border-radius:14px; background:#EFEEEB; gap:2px }
+  .seg button { display:inline-flex; align-items:center; gap:.45rem; padding:.45rem .9rem; border-radius:10px; font-weight:500; color:#6E6E6E; font-size:14px }
+  .seg button.on { background:#fff; color:#141414; box-shadow:0 1px 3px rgba(0,0,0,.08) }
+  .tag { display:inline-flex; align-items:center; gap:.35rem; padding:.28rem .7rem; border-radius:999px; border:1px solid #E2E1DD; font-size:13px; color:#3D3D3D; background:#fff; white-space:nowrap }
+  .tag:hover { border-color:#141414 }
+  .btn { display:inline-flex; align-items:center; justify-content:center; gap:.45rem; padding:.62rem 1.05rem; border-radius:12px; font-weight:600; font-size:14px; white-space:nowrap }
+  .btn-d { background:#141414; color:#fff } .btn-o { border:1px solid #E2E1DD; background:#fff } .btn-o:hover { border-color:#141414 }
+  .h1 { font-size:40px; font-weight:600; letter-spacing:-.025em; line-height:1.15 }
+  .h2 { font-size:18px; font-weight:600 }
+  .kprop { display:inline-flex; align-items:center; padding:.1rem .5rem; border-radius:6px; font-size:12.5px; font-weight:500; white-space:nowrap }
+  .leaflet-container { font-family: Onest, sans-serif; }
+</style>
+</head>
+<body class="bg-shell text-ink font-sans text-[14.5px]">
+<div class="flex h-screen overflow-hidden p-2.5 gap-2.5">
+
+  <!-- ================= SIDEBAR ================= -->
+  <aside class="w-[268px] shrink-0 flex flex-col overflow-auto px-2 py-3">
+    <a href="index.html" class="px-3 font-logo font-extrabold text-[30px] tracking-[-.04em] leading-none">SkillIQ<span style="color:#D62976">.</span></a>
+    <div class="slbl px-3 mt-1.5">Creator lead engine</div>
+    <div class="mt-5 flex items-center gap-2 rounded-full bg-[#E9E8E4] px-4 py-2.5 text-sub"><i data-i="search"></i><span class="flex-1">Search</span><span class="text-[12px] font-mono">⌘F</span></div>
+
+    <div class="slbl px-3 mt-6 mb-2">Main</div>
+    <nav id="nav" class="space-y-1"></nav>
+
+    <div class="mt-6">
+      <button data-fold="sess" class="w-full flex items-center gap-2 px-3"><i data-i="chevdown" class="w-3.5 h-3.5 text-sub transition"></i><span class="slbl flex-1 text-left">Recent sessions</span><a href="#chat" data-go="chat" data-new class="text-sub hover:text-ink"><i data-i="plus"></i></a></button>
+      <ul id="sessions" data-foldbody="sess" class="mt-1.5 space-y-0.5"></ul>
+    </div>
+
+    <div class="mt-5">
+      <button data-fold="conn" class="w-full flex items-center gap-2 px-3"><i data-i="chevdown" class="w-3.5 h-3.5 text-sub transition"></i><span class="slbl flex-1 text-left">Connected</span><a href="#ingest" data-go="ingest" class="text-sub hover:text-ink"><i data-i="plus"></i></a></button>
+      <div data-foldbody="conn" class="mt-2.5 px-3">
+        <div id="connected" class="flex flex-wrap gap-x-2 gap-y-2"></div>
+        <div class="mt-2.5 font-alt text-[12.5px] text-sub"><b class="text-ink num">39.9K</b> followers · <b class="text-go">+3.8%</b> this month</div>
+      </div>
+    </div>
+
+    <div class="mt-auto pt-5 space-y-1">
+      <a href="#plans" data-go="plans" class="block rounded-[22px] bg-[#EAE9E5] p-4 hover:bg-[#E3E2DE]"><div class="slbl !text-[#D62976]">✦ Pro</div><div class="font-semibold mt-1">Unlock more leads</div><div class="font-alt text-[13px] text-sub">200 searches · 2 inboxes · unlimited brain</div></a>
+      <a href="#settings" data-nav="settings" class="nav"><span class="ic"></span>Settings</a>
+      <div class="flex items-center gap-3 px-3 pt-2"><span class="w-9 h-9 rounded-full bg-[#FDE1CF] grid place-items-center font-semibold text-[13px]">MR</span><div class="leading-tight font-alt"><div class="font-semibold">Maya Rao</div><div class="text-[12px] text-sub">mayaeats studio · Creator</div></div></div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <main data-scroll class="flex-1 min-w-0 bg-white rounded-[22px] border border-hair overflow-auto relative">
+
+    <!-- HOME -->
+    <section data-view="dashboard" class="min-h-full flex flex-col">
+      <div class="px-8 pt-7 flex-1">
+        <div class="flex items-end justify-between gap-6">
+          <div><div class="text-sub">Thursday, 18 December</div><h1 class="h1">Good morning, Maya</h1></div>
+          <div class="seg" id="period"><button data-p="d" class="on">Today</button><button data-p="w">This week</button><button data-p="m">This month</button></div>
+        </div>
+
+        <div class="mt-6 grid grid-cols-[1fr_300px] gap-6">
+          <div class="space-y-5 min-w-0">
+            <div class="flex items-center justify-between"><h2 class="h2">In progress</h2><a href="#ingest" data-go="ingest" class="tag">Upload context →</a></div>
+            <div id="running" class="grid grid-cols-3 gap-3"></div>
+            <div id="pstats" class="grid grid-cols-4 gap-3"></div>
+            <div class="grid grid-cols-[1.6fr_1fr] gap-3">
+              <div class="card p-5"><div class="flex justify-between"><h2 class="h2">Views & saves</h2><span class="text-[13px] text-sub">last 12 weeks</span></div><div id="trend" class="mt-3"></div></div>
+              <div class="card p-5"><h2 class="h2">Replies vs sent</h2><div class="mt-3 grid place-items-center relative"><div id="donut"></div><div class="absolute text-center"><div class="text-[30px] font-semibold num">18%</div><div class="text-[12px] text-sub">7 of 38</div></div></div></div>
+            </div>
+            <div class="h-24"></div>
+          </div>
+          <aside class="space-y-3">
+            <div><h3 class="h2">Left to do</h3><p class="text-[13px] text-sub">Today and this week</p></div>
+            <div id="todo" class="space-y-2.5"></div>
+            <h3 class="h2 pt-3">Platforms</h3>
+            <div id="plat" class="space-y-2"></div>
+          </aside>
+        </div>
+      </div>
+      <div class="sticky bottom-0 pt-10 pb-5 px-8 bg-gradient-to-t from-white via-white to-white/0">
+        <form id="ask" class="max-w-[720px] mx-auto card !rounded-[20px] flex items-center gap-2 p-2 shadow-[0_0_0_1px_#E9E8E5,0_0_0_6px_#F7F7F6,0_14px_34px_rgba(0,0,0,.08)]">
+          <span id="askIcon" class="pl-1"></span><input class="flex-1 outline-none px-1 py-2 text-[15.5px] placeholder:text-sub" placeholder="What are you thinking today?" />
+          <span class="text-[12px] text-sub pr-1">Enter ↵</span><button class="btn btn-d !px-3 !py-2.5"><i data-i="arrow"></i></button>
+        </form>
+      </div>
+    </section>
+
+    <!-- CHAT (own page) -->
+    <section data-view="chat" class="h-full flex flex-col">
+      <div class="px-8 pt-7"><div class="text-sub">Sessions</div><h1 class="h1">New session</h1></div>
+      <div id="chatScroll" class="flex-1 overflow-auto"><div id="chatLog" class="max-w-[760px] mx-auto px-6 py-6 space-y-5"></div></div>
+      <div class="px-8 pb-6"><form id="chatForm" class="max-w-[760px] mx-auto card !rounded-[20px] flex items-end gap-2 p-2.5 shadow-[0_0_0_1px_#E9E8E5,0_0_0_6px_#F7F7F6]"><textarea rows="2" class="flex-1 resize-none outline-none px-2 py-1.5 text-[15.5px] placeholder:text-sub" placeholder="Ask about your leads, brain or outreach…"></textarea><button class="btn btn-d !px-3"><i data-i="arrow"></i></button></form></div>
+    </section>
+
+    <!-- UPLOAD CONTEXT: one direct column (Prompt) · compact containers + tabs (Studio) -->
+    <section data-view="ingest" class="px-8 pt-7 pb-12">
+      <div class="max-w-[1000px] mx-auto">
+        <div class="text-sub">Upload context</div><h1 class="h1">Upload more context</h1>
+        <p class="text-sub mt-1 max-w-[640px]">Profiles are read through official APIs where they exist and public pages where they don't. Video transcripts come through yt-dlp, and every document is parsed into your brain.</p>
+        <div class="mt-5 seg" id="upSeg"><button class="on" data-u="p"><i data-i="link" class="w-4 h-4"></i>Profiles</button><button data-u="f"><i data-i="folder" class="w-4 h-4"></i>Folders & files</button></div>
+
+        <div id="up-p" class="mt-4">
+          <div id="quick" class="grid grid-cols-3 gap-3"></div>
+          <form id="addLink" class="mt-3 card !rounded-2xl flex gap-2 p-2"><span class="pl-2 self-center text-sub"><i data-i="link"></i></span><input id="linkInput" class="flex-1 outline-none placeholder:text-sub" placeholder="Or paste any profile link or website…" /><button class="btn btn-d !py-2">Add</button></form>
+        </div>
+        <div id="up-f" class="mt-4" style="display:none">
+          <label class="block rounded-[22px] border-2 border-dashed border-[#DEDDD9] p-8 text-center cursor-pointer hover:border-ink">
+            <input type="file" multiple class="hidden" />
+            <div id="dropBadges" class="flex justify-center gap-2"></div>
+            <div class="mt-3 font-semibold text-[16px]">Drop your context folder, project folder or ZIP</div>
+            <div class="text-sub text-[13px] mt-1">PDF · DOCX · XLSX · CSV · images · video</div>
+          </label>
+          <div id="fileFolders" class="mt-3 grid grid-cols-4 gap-3"></div>
+        </div>
+
+        <div class="mt-9 flex items-center justify-between"><h2 class="h2">Sources <span id="srcCount" class="text-sub font-normal text-[14px]"></span></h2><div class="seg" id="srcFilter"><button class="on">All</button><button>Profiles</button><button>Files</button></div></div>
+        <div id="sources" class="mt-3 grid grid-cols-2 gap-3"></div>
+        <div class="mt-5 well p-4 flex items-center justify-between"><div><div class="font-semibold">Brain is up to date with 487 files</div><div class="text-[13px] text-sub">New sources are added automatically when they finish.</div></div><a href="#brain" data-go="brain" class="btn btn-d"><i data-i="brain"></i>Open brain</a></div>
+      </div>
+    </section>
+
+    <!-- BRAIN -->
+    <section data-view="brain" class="h-full flex">
+      <div class="flex-1 min-w-0 flex flex-col">
+        <div class="px-8 pt-7 pb-4 flex items-end justify-between gap-4 border-b border-hair">
+          <div><div class="text-sub">Brain</div><h1 class="h1">Your brain</h1><p class="text-[13px] text-sub">Graphify · 100 strongest of 214 ideas · drag and scroll to explore</p></div>
+          <div class="seg"><button id="zin" title="Zoom in"><i data-i="zoomin" class="w-4 h-4"></i></button><button id="zout" title="Zoom out"><i data-i="zoomout" class="w-4 h-4"></i></button><button id="zreset"><i data-i="expand" class="w-4 h-4"></i>Fit</button><button><i data-i="refresh" class="w-4 h-4"></i>Rebuild</button></div>
+        </div>
+        <div class="flex-1 relative overflow-hidden"><svg id="graph" class="absolute inset-0 w-full h-full"></svg></div>
+      </div>
+      <aside class="w-[310px] shrink-0 border-l border-hair p-5 overflow-auto space-y-4 bg-well rounded-r-[22px]">
+        <div id="nodeInfo" class="card p-4 text-[13.5px] text-sub">Click any node to see its connections.</div>
+        <div class="card p-4"><h3 class="font-semibold">Themes</h3><ul id="legend" class="mt-2"></ul></div>
+        <div class="card p-4"><h3 class="font-semibold">Important nodes</h3><ul id="important" class="mt-2"></ul></div>
+      </aside>
+    </section>
+
+    <!-- LEADS -->
+    <section data-view="leads" class="h-full flex flex-col">
+      <div class="px-8 pt-7 pb-4"><div class="text-sub">Leads</div>
+        <div class="flex items-end justify-between gap-6"><h1 class="h1">Places to pitch</h1>
+          <form id="leadAsk" class="flex-1 max-w-[620px] card !rounded-2xl flex items-center gap-2 p-1.5"><span id="leadAskIcon" class="pl-1"></span><input class="flex-1 outline-none" value="Cafés, bakeries and brunch spots near Temescal" /><button class="btn btn-d !py-2">Find</button></form></div>
+      </div>
+      <div class="flex-1 min-h-0 grid grid-cols-[400px_1fr] gap-4 px-8 pb-6">
+        <div class="well overflow-auto p-2"><div class="px-2 py-1.5 flex justify-between text-[12px] text-sub"><span>64 places · best fit first</span><span>3 km</span></div><ul id="leadList" class="space-y-2"></ul></div>
+        <div class="relative rounded-[22px] overflow-hidden border border-hair"><div id="lmap" class="absolute inset-0"></div><div id="leadDetail" class="absolute top-3 right-3 bottom-3 w-[370px] card overflow-auto z-[500] shadow-[0_0_0_1px_#E9E8E5,0_14px_40px_rgba(0,0,0,.16)]" style="display:none"></div></div>
+      </div>
+    </section>
+
+    <!-- OUTREACH: List view (Docs) + Kanban view (Notion) -->
+    <section data-view="outreach" class="px-8 pt-7 pb-12">
+      <div class="text-sub">Outreach</div>
+      <div class="flex items-end justify-between gap-4"><h1 class="h1">Email tracker</h1>
+        <div class="flex items-center gap-3"><span class="tag"><span id="gmailB"></span>maya@mayaeats.co · <b class="num">12/40</b> today</span><div class="seg" id="oview"><button data-v="list" class="on"><i data-i="list" class="w-4 h-4"></i>List</button><button data-v="board"><i data-i="board" class="w-4 h-4"></i>Kanban</button></div></div></div>
+      <div id="kpis2" class="mt-5 grid grid-cols-4 gap-3"></div>
+
+      <div id="v-list" class="mt-5 grid grid-cols-[1fr_300px] gap-5">
+        <div class="well p-2"><div id="otabs" class="flex gap-1 p-1"><button class="tag !border-ink">All</button><button class="tag">Replied</button><button class="tag">Waiting</button><button class="tag">Closed</button></div><ul id="threads" class="space-y-2 mt-1"></ul></div>
+        <aside class="space-y-3">
+          <div class="card p-4"><div class="text-[12px] font-bold text-go">NEW REPLY</div><div class="font-semibold mt-1">Bluebird Coffee Co.</div><p class="text-[13px] text-sub mt-1">“Can you send your rates for 2 reels before our January menu launch?”</p><button class="btn btn-d w-full mt-3"><i data-i="send"></i>Send suggested reply</button></div>
+          <div class="card p-4"><div class="font-semibold">Inbox health</div><ul class="mt-2 text-[13px] space-y-1.5"><li class="flex justify-between"><span>SPF · DKIM · DMARC</span><span class="text-go font-semibold">Pass</span></li><li class="flex justify-between"><span>Spam complaints</span><span class="num">0.0%</span></li><li class="flex justify-between"><span>Bounces</span><span class="num">1</span></li></ul></div>
+        </aside>
+      </div>
+
+      <div id="v-board" class="mt-5" style="display:none">
+        <div id="bstats" class="well px-4 py-3 flex flex-wrap items-center gap-x-6 gap-y-2 text-[13.5px]"></div>
+        <div id="board" class="mt-4 grid grid-cols-5 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- PLANS -->
+    <section data-view="plans" class="px-8 pt-7 pb-12">
+      <div class="text-sub">Plans</div><h1 class="h1">Plans that grow with you</h1>
+      <div id="billing" class="mt-4 seg"><button data-b="m" class="on">Monthly</button><button data-b="y">Annual · save 30%</button></div>
+      <div id="plansGrid" class="mt-12 grid grid-cols-4 gap-4"></div>
+      <p class="mt-5 text-[12px] text-sub">Prices are placeholders until pricing is decided.</p>
+    </section>
+
+    <!-- SETTINGS -->
+    <section data-view="settings" class="px-8 pt-7 pb-10 max-w-[900px]">
+      <div class="text-sub">Settings</div><h1 class="h1">Settings</h1>
+      <div class="mt-6 grid grid-cols-2 gap-3">
+        <div class="card p-5"><div class="font-semibold">Home location</div><div class="text-sub text-[13px] mt-1">Temescal, Oakland · 3 km radius</div><button class="tag mt-3">Change</button></div>
+        <div class="card p-5"><div class="font-semibold">Sending inbox</div><div class="text-sub text-[13px] mt-1">Gmail · 40 emails a day · 1 per business</div><button class="tag mt-3">Manage</button></div>
+        <div class="card p-5"><div class="font-semibold">Pitch tone</div><div class="text-sub text-[13px] mt-1">Warm, short, specific</div><button class="tag mt-3">Edit</button></div>
+        <div class="card p-5"><div class="font-semibold">Plan</div><div class="text-sub text-[13px] mt-1">Creator · 34 of 50 searches</div><a href="#plans" data-go="plans" class="tag mt-3">See plans</a></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script src="assets/mock.js"></script>
+<script src="assets/kit.js"></script>
+<script>
+const M = window.MOCK, $ = (s) => document.querySelector(s), B = M.badge;
+const pill = (s) => { const c = { replied: 'bg-[#E8F6EC] text-go', won: 'bg-go text-white', opened: 'bg-[#EAF1FF] text-[#0866FF]', sent: 'bg-well text-sub', lost: 'bg-well text-sub', bounced: 'bg-[#FEECEC] text-[#DC2626]', new: 'bg-well text-sub', planned: 'bg-[#FEF3E2] text-warn', drafted: 'bg-[#F5EAFB] text-[#962FBF]' }[s]; return `<span class="px-2.5 py-1 rounded-lg text-[12.5px] font-semibold whitespace-nowrap ${c}">${M.statusLabel[s]}</span>`; };
+
+/* ---------- sidebar ---------- */
+const NAV = [['chat', 'New session', 'message', '#D62976'], ['dashboard', 'Home', 'home', '#141414'], ['ingest', 'Upload context', 'upload', '#F59E0B'], ['brain', 'Brain', 'brain', '#962FBF'], ['leads', 'Leads', 'pin', '#34A853'], ['outreach', 'Outreach', 'mail', '#EA4335']];
+$('#nav').innerHTML = NAV.map(([v, l, i, c]) => `<a href="#${v}" data-nav="${v}" ${v === 'chat' ? 'data-new' : ''} class="nav"><span class="ic" style="color:${c}">${M.icon(i, 'w-[18px] h-[18px]', 1.9)}</span>${l}${v === 'outreach' ? '<span class="ml-auto text-[11px] font-bold text-white bg-[#EA4335] rounded-full px-1.5">1</span>' : v === 'leads' ? '<span class="ml-auto text-[12px] opacity-60">64</span>' : ''}</a>`).join('');
+document.querySelector('[data-nav="settings"] .ic').innerHTML = M.icon('settings', 'w-[18px] h-[18px]', 1.9);
+const sesT = ['places', 'gmail', 'brain', 'places'];
+$('#sessions').innerHTML = M.sessions.map((s, i) => `<li><a href="#${s.view}" data-go="${s.view}" class="flex items-center gap-2.5 px-3 py-1.5 rounded-full hover:bg-[#EAE9E5] font-alt text-[13.5px] text-[#3D3D3D]">${B(sesT[i], 18, 9)}<span class="truncate flex-1">${s.t}</span><span class="text-[11px] text-sub">${s.when}</span></a></li>`).join('');
+const conn = [['instagram', '24.8K'], ['tiktok', '11.2K'], ['youtube', '3.9K'], ['gmail', '38 sent'], ['places', '64 leads'], ['x', 'Connect']];
+$('#connected').innerHTML = conn.map(([t, s]) => `<a href="#ingest" data-go="ingest" title="${M.brand[t].name}" class="flex flex-col items-center gap-1 w-[64px] ${t === 'x' ? 'opacity-35 hover:opacity-100' : ''}">${B(t, 34, 17)}<span class="font-alt text-[11px] text-sub num">${s}</span></a>`).join('');
+document.querySelectorAll('[data-fold]').forEach(b => b.addEventListener('click', e => { if (e.target.closest('a')) return; const body = document.querySelector(`[data-foldbody="${b.dataset.fold}"]`); const open = body.style.display !== 'none'; body.style.display = open ? 'none' : ''; b.querySelector('svg').style.transform = open ? 'rotate(-90deg)' : ''; }));
+
+/* ---------- segmented controls (generic) ---------- */
+document.querySelectorAll('.seg').forEach(sg => sg.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.id) [...sg.children].forEach(x => x.classList.toggle('on', x === b)); }));
+
+/* ---------- home ---------- */
+const ctx = [['instagram', 'Instagram', '312 posts, 148 reels and insights', 'Synced'], ['youtube', 'YouTube transcripts', '42 of 58 videos with yt-dlp', '72%'], ['tiktok', 'TikTok', '96 videos and captions', 'Synced'], ['zip', 'Media kit 2026', '1 PDF, 3 sheets, 12 docs', 'Read'], ['folder', 'Brand deals', '24 contracts and invoices', 'Read'], ['x', 'X (Twitter)', 'Sign in to read your posts', 'Connect']];
+void ctx.map(c => `<a href="#ingest" data-go="ingest" class="card card-h !rounded-2xl p-3.5 flex items-center gap-3">${B(c[0], 38, 11)}<div class="min-w-0 flex-1"><div class="font-semibold truncate">${c[1]}</div><div class="text-[12.5px] text-sub truncate">${c[2]}</div></div>${c[3] === 'Connect' ? '<span class="btn btn-d !py-1 !px-2.5 !text-[12px]">Connect</span>' : `<span class="text-[12px] font-semibold ${c[3] === 'Synced' || c[3] === 'Read' ? 'text-go' : 'text-sub'}">${c[3]}</span>`}</a>`).join('');
+const runT = ['youtube', 'places', 'gmail'];
+$('#running').innerHTML = M.running.map((r, i) => `<div class="well !rounded-2xl px-3.5 py-3 flex items-center gap-3">${B(runT[i], 26, 8)}<div class="flex-1 min-w-0"><div class="flex justify-between text-[12.5px]"><span class="font-medium truncate">${r.label}</span><span class="num text-sub">${r.pct}%</span></div><div class="mt-1.5 h-1.5 rounded-full bg-hair"><div class="h-1.5 rounded-full" style="width:${r.pct}%;background:${M.brand[runT[i]].c}"></div></div></div></div>`).join('');
+const PER = { d: [['Emails sent', '4', '+1 vs yesterday'], ['Opened', '3', '75% open rate'], ['Replies', '1', 'Bluebird Coffee Co.'], ['New leads', '9', 'fit above 70']], w: [['Emails sent', '12', '+4 vs last week'], ['Opened', '8', '67% open rate'], ['Replies', '3', '25% reply rate'], ['New leads', '27', 'fit above 70']], m: [['Emails sent', '38', '+12 vs November'], ['Opened', '23', '61% open rate'], ['Replies', '7', '18% reply rate'], ['Won', '$1,150', '2 deals']] };
+const pT = ['gmail', 'instagram', 'facebook', 'places'];
+const renderPeriod = (p) => $('#pstats').innerHTML = PER[p].map((k, i) => `<div class="card !rounded-2xl p-4 flex items-center gap-3">${B(pT[i], 32, 10)}<div><div class="text-[12.5px] text-sub">${k[0]}</div><div class="text-[22px] font-semibold num leading-tight">${k[1]}</div><div class="text-[11.5px] text-sub">${k[2]}</div></div></div>`).join('');
+renderPeriod('d');
+$('#period').addEventListener('click', e => { const b = e.target.closest('[data-p]'); if (b) renderPeriod(b.dataset.p); });
+const folderSvg = (t) => `<div class="relative w-[64px] h-[50px] mx-auto"><svg viewBox="0 0 64 50" class="w-full h-full"><path d="M2 8a6 6 0 0 1 6-6h14l6 6h28a6 6 0 0 1 6 6v28a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6z" fill="#8E8E8E"/><path d="M2 16a6 6 0 0 1 6-6h48a6 6 0 0 1 6 6v26a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6z" fill="#A8A8A8"/></svg><span class="absolute -right-1 -bottom-1">${B(t, 22, 6)}</span></div>`;
+void M.folders.map(f => `<a href="#ingest" data-go="ingest" class="text-center group">${folderSvg(f.t)}<div class="mt-2 text-[13px] text-sub group-hover:text-ink leading-tight">${f.name}</div></a>`).join('');
+$('#trend').innerHTML = M.lineChart({ data: M.trend.views, data2: M.trend.saves, color: '#FA7E1E', dot: '#E1306C', h: 190 });
+$('#donut').innerHTML = M.donut(0.18, '#141414', '#E9E8E5', 150, 20);
+$('#todo').innerHTML = M.todo.map(t => `<a href="#${t.view}" data-go="${t.view}" class="card card-h !rounded-2xl p-3.5 flex items-start gap-3"><span class="mt-0.5 w-4 h-4 rounded-full border-2 border-[#D4D3CF]"></span><div class="flex-1"><div class="font-medium text-[14px] leading-snug">${t.t}</div><div class="text-[12px] mt-1 ${t.due === 'Today' ? 'text-warn font-semibold' : 'text-sub'}">${t.due}</div></div></a>`).join('');
+$('#plat').innerHTML = M.platformStats.map(p => `<div class="card !rounded-2xl flex items-center gap-3 p-2.5">${B(p.t, 30, 9)}<span class="flex-1 font-medium">${M.brand[p.t].name}</span><span class="text-right"><span class="font-semibold num">${p.followers}</span><br><span class="text-[11px] ${p.delta.startsWith('+') ? 'text-go' : 'text-sub'}">${p.delta}</span></span></div>`).join('');
+$('#askIcon').innerHTML = B('ai', 28, 9);
+
+/* ---------- chat ---------- */
+let go;
+const bubble = (role, html) => role === 'user' ? `<div class="flex justify-end"><div class="max-w-[80%] card !rounded-2xl px-4 py-2.5">${html}</div></div>` : `<div class="flex gap-3">${B('ai', 30, 9)}<div class="pt-1 leading-relaxed">${html}<div class="mt-3 flex gap-2"><a href="#leads" data-go="leads" class="tag">Open leads</a><a href="#outreach" data-go="outreach" class="tag">Outreach</a></div></div></div>`;
+function chatEmpty() { $('#chatLog').innerHTML = `<div class="well p-7 text-center"><div class="inline-block">${B('ai', 42, 12)}</div><div class="mt-3 font-semibold text-[18px]">Ask about leads, your brain or outreach</div><div class="mt-4 flex flex-wrap justify-center gap-2">${M.ideas.map(t => `<button class="tag" data-idea>${t}</button>`).join('')}</div></div>`; }
+function send(t) { if (!t.trim()) return; if ($('#chatLog').querySelector('[data-idea]')) $('#chatLog').innerHTML = ''; $('#chatLog').insertAdjacentHTML('beforeend', bubble('user', t.replace(/</g, '&lt;'))); const ty = document.createElement('div'); ty.className = 'flex gap-3 text-sub'; ty.innerHTML = `${B('ai', 30, 9)}<span class="pt-1 animate-pulse">Thinking…</span>`; $('#chatLog').appendChild(ty); setTimeout(() => { ty.outerHTML = bubble('ai', M.reply(t)); $('#chatScroll').scrollTop = 1e6; }, 700); }
+chatEmpty();
+$('#ask').addEventListener('submit', e => { e.preventDefault(); const i = e.target.querySelector('input'), v = i.value; i.value = ''; chatEmpty(); go('chat', true); send(v || 'What should I do today?'); });
+$('#chatForm').addEventListener('submit', e => { e.preventDefault(); const ta = e.target.querySelector('textarea'); send(ta.value); ta.value = ''; });
+$('#chatForm textarea').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); $('#chatForm').requestSubmit(); } });
+document.addEventListener('click', e => { const i = e.target.closest('[data-idea]'); if (i) send(i.textContent); if (e.target.closest('[data-new]')) chatEmpty(); });
+
+/* ---------- upload context ---------- */
+$('#upSeg').addEventListener('click', e => { const b = e.target.closest('[data-u]'); if (!b) return; $('#up-p').style.display = b.dataset.u === 'p' ? '' : 'none'; $('#up-f').style.display = b.dataset.u === 'f' ? '' : 'none'; });
+const qd = [['instagram', 'Instagram', 'Official API'], ['youtube', 'YouTube', 'yt-dlp transcripts'], ['tiktok', 'TikTok', 'Public profile'], ['x', 'X', 'Sign-in needed'], ['linkedin', 'LinkedIn', 'Public profile'], ['facebook', 'Facebook', 'Graph API']];
+$('#quick').innerHTML = qd.map(q => `<button class="card card-h !rounded-2xl p-3.5 flex items-center gap-3 text-left">${B(q[0], 40, 11)}<div class="flex-1"><div class="font-semibold">${q[1]}</div><div class="text-[12.5px] text-sub">${q[2]}</div></div><span class="tag !py-1">Connect</span></button>`).join('');
+$('#dropBadges').innerHTML = ['folder', 'zip', 'pdf', 'sheet'].map(t => B(t, 38, 10)).join('');
+$('#fileFolders').innerHTML = M.folders.slice(0, 4).map(f => `<div class="card !rounded-2xl p-3.5 flex items-center gap-3">${B(f.t, 34, 10)}<div class="min-w-0"><div class="font-semibold truncate text-[14px]">${f.name}</div><div class="text-[12px] text-sub">${f.n}</div></div></div>`).join('');
+const isFile = (s) => ['zip', 'folder'].includes(s.type);
+let srcMode = 'All';
+function renderSources() {
+  const list = M.sources.filter(s => srcMode === 'All' || (srcMode === 'Files') === isFile(s));
+  $('#srcCount').textContent = '· ' + M.sources.length + ' connected';
+  $('#sources').innerHTML = list.map(s => `<div class="card !rounded-2xl p-3.5 flex items-center gap-3">${B(M.srcType(s), 36, 10)}
+    <div class="min-w-0 flex-1"><div class="font-semibold truncate text-[14px]">${s.label}</div><div class="text-[12.5px] text-sub truncate">${s.method} · ${s.meta}</div>${s.status === 'running' ? `<div class="mt-1.5 h-1 rounded-full bg-hair"><div class="h-1 rounded-full bg-[#FF0033]" style="width:${s.pct}%"></div></div>` : ''}</div>
+    ${s.status === 'done' ? `<span class="text-go text-[12.5px] font-semibold flex items-center gap-1">${M.icon('check', 'w-3.5 h-3.5', 2.4)}Read</span>` : s.status === 'running' ? `<span class="text-[12.5px] text-sub num font-semibold">${s.pct}%</span>` : s.status === 'queued' ? '<span class="text-[12.5px] text-sub">Queued</span>' : '<button class="btn btn-d !py-1 !px-2.5 !text-[12px]">Sign in</button>'}</div>`).join('');
+}
+renderSources();
+$('#srcFilter').addEventListener('click', e => { const b = e.target.closest('button'); if (b) { srcMode = b.textContent; renderSources(); } });
+$('#addLink').addEventListener('submit', e => { e.preventDefault(); const v = $('#linkInput').value.trim(); if (!v) return; const t = M.detect(v); M.sources.unshift({ type: t, label: v.replace(/^https?:\/\//, ''), method: M.methodFor[t], meta: 'Starting…', status: 'queued' }); $('#linkInput').value = ''; renderSources(); });
+
+/* ---------- brain ---------- */
+let graph, pending = null;
+function drawGraph() {
+  graph = M.drawGraph($('#graph'), { w: 1000, h: 760, pad: 50, onSelect: (n, nb) => {
+    $('#nodeInfo').innerHTML = `<span class="tag" style="color:${M.palette[n.g]};border-color:${M.palette[n.g]}55">${M.bigGroups[n.g].name}${n.god ? ' · core' : ''}</span><div class="text-[20px] font-semibold text-ink mt-2">${n.id}</div><div class="num">${M.mentions(n.id)} mentions · ${nb.length} connections</div><div class="mt-3 flex flex-wrap gap-1.5">${nb.slice(0, 14).map(m => `<button data-node="${m.id}" class="tag !text-[12px] !py-0.5">${m.id}</button>`).join('')}</div><a href="#leads" data-go="leads" class="btn btn-d w-full mt-3">Find places for this</a>`;
+  }, onClear: () => { $('#nodeInfo').innerHTML = 'Click any node to see its connections.'; } });
+  $('#legend').innerHTML = M.bigGroups.map((g, i) => `<li><button data-group="${i}" class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-full hover:bg-well"><span class="w-3 h-3 rounded-full" style="background:${M.palette[i]}"></span><span class="flex-1 text-left">${g.name}</span><span class="text-[12px] text-sub num">${g.count}</span></button></li>`).join('');
+  $('#important').innerHTML = graph.important().slice(0, 16).map(n => `<li><button data-node="${n.id}" class="w-full flex items-center gap-2.5 px-2 py-1.5 rounded-full hover:bg-well"><span class="w-2 h-2 rounded-full" style="background:${M.palette[n.g]}"></span><span class="flex-1 text-left ${n.god ? 'font-semibold' : ''}">${n.id}</span><span class="text-[12px] text-sub num">${n.deg}</span></button></li>`).join('');
+}
+document.addEventListener('click', e => { const n = e.target.closest('[data-node]'); if (n) { if (graph) setTimeout(() => graph.focus(n.dataset.node), 60); else pending = n.dataset.node; } const g = e.target.closest('[data-group]'); if (g && graph) graph.highlightGroup(+g.dataset.group); });
+$('#zin').onclick = () => graph.zoom(1.3); $('#zout').onclick = () => graph.zoom(1 / 1.3); $('#zreset').onclick = () => graph.reset();
+
+/* ---------- leads ---------- */
+let sel = null, lmap;
+$('#leadAskIcon').innerHTML = B('places', 28, 8);
+function renderLeads() {
+  $('#leadList').innerHTML = M.leads.map(l => `<li data-lead="${l.id}" class="card !rounded-2xl p-3 flex items-center gap-3 cursor-pointer ${l.id === sel ? 'shadow-[0_0_0_2px_#141414]' : 'card-h'}"><span class="w-10 h-10 rounded-xl grid place-items-center font-semibold num ${l.score >= 80 ? 'bg-ink text-white' : 'bg-well'}">${l.score}</span><div class="flex-1 min-w-0"><div class="font-semibold truncate">${l.name}</div><div class="text-[12.5px] text-sub">${l.cat} · ${l.dist} · ★ ${l.rating}</div></div>${pill(l.status)}</li>`).join('');
+}
+function openLead(id) {
+  sel = id; renderLeads(); lmap && lmap.setActive(id, true);
+  const l = M.leads.find(x => x.id === id), p = M.pitchFor(l), d = $('#leadDetail'); d.style.display = '';
+  d.innerHTML = `<div class="p-5"><div class="flex items-center gap-3"><span class="w-12 h-12 rounded-xl bg-ink text-white grid place-items-center font-semibold text-[17px] num">${l.score}</span><div class="flex-1 leading-tight"><div class="font-semibold text-[18px]">${l.name}</div><div class="text-[13px] text-sub">${l.cat} · ${l.dist} away</div></div><button id="closeLead" class="w-8 h-8 rounded-lg border border-hair grid place-items-center">${M.icon('close')}</button></div>
+    <div class="mt-4 flex flex-wrap gap-1.5"><span class="tag">${l.cat}</span><span class="tag">★ ${l.rating} (${l.reviews})</span><span class="tag">${l.dist}</span><span class="tag">${l.hours}</span></div>
+    <div class="mt-5 font-semibold">Why it fits</div><ul class="mt-1.5 space-y-1 text-[13.5px]">${l.reasons.map(r => `<li class="flex gap-2"><span class="text-go">✓</span>${r}</li>`).join('')}</ul>
+    <div class="mt-4 font-semibold">Matches your brain</div><div class="mt-1.5 flex flex-wrap gap-1.5">${l.matches.map(m => `<a href="#brain" data-go="brain" data-node="${m}" class="tag">${B('brain', 14, 7)}${m}</a>`).join('')}</div>
+    <div class="mt-4 font-semibold">What they post</div><ul class="mt-1.5 space-y-1.5 text-[13px] text-sub">${l.recent.map(r => `<li class="flex gap-2 items-center">${B('instagram', 16, 4)}${r}</li>`).join('')}</ul>
+    <div class="mt-4 grid grid-cols-2 gap-2 text-[13px]"><div class="well !rounded-2xl p-3"><div class="text-[11px] text-sub">Contact · ${l.conf}</div><div class="font-semibold truncate">${l.contact}</div></div><div class="well !rounded-2xl p-3"><div class="text-[11px] text-sub">Likely offer</div><div class="font-semibold">${l.offer}</div></div></div>
+    <div class="mt-4 font-semibold">Pitch draft</div><div class="mt-1.5 well !rounded-2xl p-3.5"><div class="font-semibold text-[13.5px]">${p.subject}</div><div class="text-[13px] text-sub whitespace-pre-line mt-1 max-h-36 overflow-auto leading-relaxed">${p.body}</div><div class="mt-2 flex items-center gap-2 text-[12.5px] font-semibold">${B('instagram', 16, 4)}${l.reel}</div></div>
+    <div class="mt-4 flex gap-2"><button class="btn btn-o flex-1">Add to plan</button><button class="btn btn-d flex-1">${M.icon('send')}Send</button></div></div>`;
+  $('#closeLead').onclick = () => { d.style.display = 'none'; sel = null; renderLeads(); lmap.setActive(-1); };
+}
+$('#leadList').addEventListener('click', e => { const r = e.target.closest('[data-lead]'); if (r) openLead(+r.dataset.lead); });
+renderLeads();
+
+/* ---------- outreach ---------- */
+$('#gmailB').innerHTML = B('gmail', 20, 10);
+const kT = ['gmail', 'instagram', 'facebook', 'places'];
+$('#kpis2').innerHTML = M.outreach.kpis.map((k, i) => `<div class="card !rounded-2xl p-4 flex items-center gap-4">${B(kT[i], 38, 11)}<div><div class="text-[13px] text-sub">${k.k}</div><div class="text-[26px] font-semibold num leading-tight">${k.v}</div><div class="text-[12px] text-sub">${k.d}</div></div></div>`).join('');
+$('#threads').innerHTML = M.outreach.threads.map(t => `<li class="card !rounded-2xl p-3.5 flex items-center gap-3">${B('gmail', 30, 9)}<div class="flex-1 min-w-0"><div class="font-semibold">${t.lead}</div><div class="text-[12.5px] text-sub truncate">${t.subject}</div></div><div class="text-[12px] text-sub text-right w-40">${t.last}<div class="${/due/.test(t.next) ? 'text-warn font-semibold' : ''}">${t.next}</div></div>${pill(t.status)}</li>`).join('');
+$('#otabs').addEventListener('click', e => { const b = e.target.closest('button'); if (b) [...$('#otabs').children].forEach(x => x.classList.toggle('!border-ink', x === b)); });
+// kanban (from Notion concept)
+const COLS = [['Planned', ['planned', 'drafted'], '#FDECC8', '#402C1B'], ['Sent', ['sent', 'bounced'], '#E3E2E0', '#32302C'], ['Opened', ['opened'], '#D3E5EF', '#183347'], ['Replied', ['replied'], '#DBEDDB', '#1C3829'], ['Closed', ['won', 'lost'], '#E8DEEE', '#412454']];
+const items = (st) => M.outreach.threads.filter(t => st.includes(t.status)).concat(st.includes('planned') ? M.leads.filter(l => ['planned', 'drafted'].includes(l.status)).map(l => ({ lead: l.name, subject: M.pitchFor(l).subject, status: l.status, next: l.status === 'drafted' ? 'Draft ready' : 'Not drafted' })) : []);
+$('#bstats').innerHTML = [['Sent', '38'], ['Open rate', '61%'], ['Reply rate', '18%'], ['Replied', '7'], ['Won', '2 · $1,150'], ['Follow-ups due', '3']].map(([k, v], i) => `<span class="flex items-center gap-2"><span class="text-sub">${k}</span><b class="num ${k === 'Follow-ups due' ? 'text-warn' : ''}">${v}</b></span>${i < 5 ? '<span class="w-px h-4 bg-hair"></span>' : ''}`).join('');
+$('#board').innerHTML = COLS.map(([n, st, bg, fg]) => { const it = items(st); return `<div class="well !rounded-[20px] p-2 min-h-[420px]"><div class="flex items-center gap-2 px-2 py-1.5"><span class="kprop" style="background:${bg};color:${fg}">${n}</span><span class="text-sub num text-[13px]">${it.length}</span><span class="ml-auto text-sub">${M.icon('plus', 'w-4 h-4')}</span></div><div class="space-y-2 mt-1">${it.map(t => `<div class="card card-h !rounded-2xl p-3 cursor-pointer"><div class="flex items-center gap-2 font-semibold text-[14px]">${B('gmail', 18, 9)}<span class="truncate">${t.lead}</span></div><div class="text-[13px] text-sub mt-1 leading-snug">${t.subject}</div><div class="mt-2 flex flex-wrap gap-1">${pill(t.status)}${t.next && t.next !== '—' && t.next !== M.statusLabel[t.status] ? `<span class="kprop ${/due/.test(t.next) ? 'bg-[#FEF3E2] text-warn' : 'bg-well text-sub'}">${t.next}</span>` : ''}</div></div>`).join('')}</div></div>`; }).join('');
+$('#oview').addEventListener('click', e => { const b = e.target.closest('[data-v]'); if (!b) return; $('#v-list').style.display = b.dataset.v === 'list' ? '' : 'none'; $('#v-board').style.display = b.dataset.v === 'board' ? '' : 'none'; });
+
+/* ---------- plans ---------- */
+let bill = 'm';
+function renderPlans() { $('#plansGrid').innerHTML = M.plans.map(p => `<div class="relative">${p.ai ? `<div class="absolute -top-7 inset-x-5 h-12 rounded-t-2xl text-center pt-1.5 text-[11px] font-bold tracking-wider font-mono" style="background:#FCE7F3;color:#D62976">✦ AI PITCHES</div>` : ''}<div class="relative card p-6 h-full ${p.pop ? 'shadow-[0_0_0_2px_#141414]' : ''}"><div class="flex items-center justify-between"><div class="font-semibold text-[18px]">${p.name}</div>${p.pop ? '<span class="tag !bg-ink !text-white !border-ink !py-0.5">Popular</span>' : ''}</div><div class="text-[13px] text-sub mt-1 min-h-[36px]">${p.who}</div><div class="mt-4 text-[38px] font-semibold num leading-none">$${bill === 'm' ? p.m : p.y}<span class="text-[15px] text-sub font-medium">/mo</span></div><div class="text-[12px] text-sub mt-1">${p.m ? (bill === 'm' ? `Or $${p.y}/mo billed annually` : 'Billed annually') : 'Free forever'}</div><div class="mt-4 font-semibold">${p.unit}</div><button class="btn btn-d w-full mt-4">${p.cta}</button><ul class="mt-5 space-y-2.5 text-[13.5px]">${p.feats.map(f => `<li class="flex gap-2"><span class="text-go">✓</span>${f}</li>`).join('')}</ul></div></div>`).join(''); }
+renderPlans();
+$('#billing').addEventListener('click', e => { const b = e.target.closest('[data-b]'); if (b) { bill = b.dataset.b; renderPlans(); } });
+
+M.icons();
+go = M.router({ onChange: v => {
+  if (v === 'brain') { if (!graph) drawGraph(); if (pending) { const id = pending; pending = null; setTimeout(() => graph.focus(id), 60); } }
+  if (v === 'leads') { if (!lmap) lmap = M.leaflet($('#lmap'), { offsetX: 190, onSelect: l => openLead(l.id) }); lmap.refresh(); }
+} });
+</script>
+</body>
+</html>
