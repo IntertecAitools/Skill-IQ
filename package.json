@@ -3,6 +3,8 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
+    "app": "node scripts/app.mjs",
+    "app:full": "node scripts/app.mjs --full",
     "dev": "next dev",
     "build": "next build",
     "start": "next start",

@@ -28,6 +28,15 @@ Plus **Plans**, and **Settings**: connections, API keys, sending rules, AI & pit
 
 ## Run it
 
+**Everything in one terminal** (needs Node 22+ and Python 3.12; the first run installs the packages):
+
+```bash
+npm run app         # front end + API, in-memory demo data, no Docker
+npm run app:full    # front end + API + Postgres + Redis + job worker (Docker must be running)
+```
+
+Ctrl+C stops everything. To run the parts separately:
+
 **Front end** (Next.js 16, React 19, TypeScript, Tailwind CSS 4), at http://localhost:3000:
 
 ```bash
